@@ -1,10 +1,10 @@
--- Opcow's Ability History: the abilities you use, as icons at an anchor you place. The newest shows
+-- Opcow's Action Trail: the abilities you use, as icons at an anchor you place. The newest shows
 -- at the anchor and pushes the older ones along. A full row wraps into the next one, and past the
 -- last row the oldest icon goes away.
 
-OpcowsAbilityHistory = OpcowsAbilityHistory or {}
-local OAH = OpcowsAbilityHistory
-local PREFIX = "|cff33ff99Opcow's Ability History:|r "
+OpcowsActionTrail = OpcowsActionTrail or {}
+local OAT = OpcowsActionTrail
+local PREFIX = "|cff33ff99Opcow's Action Trail:|r "
 
 -- seconds an icon takes to slide to its new spot, and to fade in or out
 local SLIDE = 0.2
@@ -15,7 +15,7 @@ local AUTO_NAMES = { ["auto shot"] = true, ["shoot"] = true, ["attack"] = true, 
 
 -- the way each direction goes on screen
 local DIRS = { left = { -1, 0 }, right = { 1, 0 }, up = { 0, 1 }, down = { 0, -1 } }
-OAH.DIRS = DIRS
+OAT.DIRS = DIRS
 
 -- db.grow: the way a row runs from the anchor. db.wrap: where the next row goes, across it.
 -- db.perRow icons in a row, db.rows rows: past perRow * rows the oldest goes away.
@@ -36,16 +36,16 @@ local issecret = issecretvalue or function() return false end
 
 local db
 
-function OAH.DB()
+function OAT.DB()
     return db
 end
 
-function OAH.Print(msg)
+function OAT.Print(msg)
     print(PREFIX .. msg)
 end
 
 -- the two ways a row can wrap for a grow direction: across it
-function OAH.WrapChoices(grow)
+function OAT.WrapChoices(grow)
     if grow == "left" or grow == "right" then
         return { "down", "up" }
     end
@@ -53,19 +53,19 @@ function OAH.WrapChoices(grow)
 end
 
 local function FixWrap()
-    local choices = OAH.WrapChoices(db.grow)
+    local choices = OAT.WrapChoices(db.grow)
     if db.wrap ~= choices[1] and db.wrap ~= choices[2] then
         db.wrap = choices[1]
     end
 end
 
 -- the most icons shown
-function OAH.Max()
+function OAT.Max()
     return db.perRow * db.rows
 end
 
 -- where icon i (1 is the newest) sits, from the anchor's centre
-function OAH.SlotPos(i)
+function OAT.SlotPos(i)
     local p, s = DIRS[db.grow], DIRS[db.wrap]
     local c = (i - 1) % db.perRow
     local r = math.floor((i - 1) / db.perRow)
@@ -98,7 +98,7 @@ end
 -- your spellbook: [id] and [lower case name] = true. Read again when it changes (SPELLS_CHANGED).
 local book
 
-function OAH.Book()
+function OAT.Book()
     if book then return book end
     book = {}
     if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines) then return book end
@@ -122,15 +122,15 @@ function OAH.Book()
     return book
 end
 
-function OAH.ForgetBook()
+function OAT.ForgetBook()
     book = nil
 end
 
 -- whether a cast is from your spellbook (any rank, matched by name too). Nil when the spell id is
 -- secret and the game won't say which spell it was: those are shown.
-function OAH.InBook(id, name)
+function OAT.InBook(id, name)
     if issecret(id) then return nil end
-    local b = OAH.Book()
+    local b = OAT.Book()
     if not next(b) then return nil end -- the spellbook couldn't be read: show everything
     return (b[id] or (name and b[name:lower()])) and true or false
 end
@@ -161,7 +161,7 @@ local function LearnItem(itemID, kind)
     items[spellID] = { kind = kind, name = name and name:lower(), display = name, icon = icon }
 end
 
-function OAH.ScanItems()
+function OAT.ScanItems()
     if C_Container and C_Container.GetContainerNumSlots then
         for bag = 0, (NUM_BAG_SLOTS or 4) do
             local ok, n = pcall(C_Container.GetContainerNumSlots, bag)
@@ -178,14 +178,14 @@ function OAH.ScanItems()
 end
 
 -- the item a spell comes from, if it's one of yours
-function OAH.ItemOf(id)
+function OAT.ItemOf(id)
     if issecret(id) then return nil end
     return items[id]
 end
 
 -- whether a cast not in your spellbook still shows: a potion or trinket (when those are on), or
 -- named in the Always show list (by spell name, item name or spell id)
-function OAH.AlwaysShown(id, name)
+function OAT.AlwaysShown(id, name)
     if not issecret(id) then
         if db.always[tostring(id)] then return true end
         local it = items[id]
@@ -200,7 +200,7 @@ end
 
 -- whether a cast is left out: an auto attack, a spell you ignore, or not from your spellbook
 -- (unless it's always shown)
-function OAH.Skipped(id, name)
+function OAT.Skipped(id, name)
     if not issecret(id) then
         if db.skipAuto and AUTO[id] then return true end
         if db.ignore[tostring(id)] then return true end
@@ -212,10 +212,10 @@ function OAH.Skipped(id, name)
         if db.skipAuto and (AUTO_NAMES[low] or AutoRepeat(name)) then return true end
         if db.ignore[low] then return true end
     end
-    if db.bookOnly and OAH.InBook(id, name) == false then
+    if db.bookOnly and OAT.InBook(id, name) == false then
         -- a use of an item not seen yet (bags not read, or names not loaded then): look again
-        if not issecret(id) and not items[id] then OAH.ScanItems() end
-        if not OAH.AlwaysShown(id, name) then return true end
+        if not issecret(id) and not items[id] then OAT.ScanItems() end
+        if not OAT.AlwaysShown(id, name) then return true end
     end
     return false
 end
@@ -283,7 +283,7 @@ local function MakeIcon()
     f:SetScript("OnDragStop", function() holder:GetScript("OnDragStop")(holder) end)
     f:SetScript("OnMouseUp", function(self, button)
         if button == "RightButton" then
-            OAH.Ignore(self.name or self.spell)
+            OAT.Ignore(self.name or self.spell)
         end
     end)
     return f
@@ -360,7 +360,7 @@ end
 
 -- the icon f heads for spot i: slides from where it is, or jumps there
 local function MoveTo(f, i, now, slide)
-    local x, y = OAH.SlotPos(i)
+    local x, y = OAT.SlotPos(i)
     if slide and f.x then
         f.anim = { x0 = f.x, y0 = f.y, x1 = x, y1 = y, t0 = now }
     else
@@ -371,7 +371,7 @@ local function MoveTo(f, i, now, slide)
 end
 
 -- a new icon at the anchor, the others move along one spot
-function OAH.Push(tex, name, spell)
+function OAT.Push(tex, name, spell)
     if not holder then return end
     local now = GetTime()
     local f = table.remove(free) or MakeIcon()
@@ -383,7 +383,7 @@ function OAH.Push(tex, name, spell)
     f.born = now
     f:EnableMouse(not db.locked)
     table.insert(shown, 1, f)
-    while #shown > OAH.Max() do
+    while #shown > OAT.Max() do
         Drop(table.remove(shown), now)
     end
     MoveTo(f, 1, now, false)
@@ -397,7 +397,7 @@ function OAH.Push(tex, name, spell)
     Animate()
 end
 
-function OAH.Clear()
+function OAT.Clear()
     for _, f in ipairs(shown) do Release(f) end
     for f in pairs(going) do Release(f) end
     shown = {}
@@ -406,7 +406,7 @@ end
 -- a fight starts: the icons from before it fade out. The cast that started it often comes a moment
 -- before the game says you're in combat (a bolt still flying), so the last PULL seconds stay.
 local PULL = 1.5
-function OAH.CombatStarted()
+function OAT.CombatStarted()
     if not (holder and db.clearOnCombat) then return end
     local now = GetTime()
     while #shown > 0 and now - shown[#shown].born > PULL do
@@ -417,7 +417,7 @@ end
 
 -- the empty spots and the anchor, drawn while unlocked
 local function DrawGrid()
-    local n = db.locked and 0 or OAH.Max()
+    local n = db.locked and 0 or OAT.Max()
     for i = 1, n do
         local g = grid[i]
         if not g then
@@ -430,7 +430,7 @@ local function DrawGrid()
         end
         g:SetSize(db.size, db.size)
         g:ClearAllPoints()
-        g:SetPoint("CENTER", holder, "CENTER", OAH.SlotPos(i))
+        g:SetPoint("CENTER", holder, "CENTER", OAT.SlotPos(i))
         g:SetFrameLevel(holder:GetFrameLevel())
         if i == 1 then
             g.bg:SetColorTexture(1, 0.82, 0, 0.45)
@@ -444,12 +444,12 @@ local function DrawGrid()
 end
 
 -- after a setting changes: sizes, spots and the grid, without sliding
-function OAH.Layout()
+function OAT.Layout()
     if not holder then return end
     FixWrap()
     holder:SetSize(db.size, db.size)
     holder:EnableMouse(not db.locked)
-    while #shown > OAH.Max() do
+    while #shown > OAT.Max() do
         Release(table.remove(shown))
     end
     local now = GetTime()
@@ -465,13 +465,13 @@ function OAH.Layout()
     DrawGrid()
     -- the timeout may have changed: the clock checks again
     if #shown > 0 then Animate() end
-    if OAH.RefreshConfig then OAH.RefreshConfig() end
+    if OAT.RefreshConfig then OAT.RefreshConfig() end
 end
 
-function OAH.SetLocked(locked)
+function OAT.SetLocked(locked)
     db.locked = locked and true or false
-    OAH.Layout()
-    OAH.Print(db.locked and "icons locked." or "icons unlocked: drag the gold spot to move them, "
+    OAT.Layout()
+    OAT.Print(db.locked and "icons locked." or "icons unlocked: drag the gold spot to move them, "
         .. "right-click an icon to ignore its spell.")
 end
 
@@ -487,7 +487,7 @@ local function PlaceHolder()
 end
 
 local function CreateHolder()
-    holder = CreateFrame("Frame", "OpcowsAbilityHistoryAnchor", UIParent)
+    holder = CreateFrame("Frame", "OpcowsActionTrailAnchor", UIParent)
     holder:SetFrameStrata("MEDIUM")
     holder:SetMovable(true)
     holder:SetClampedToScreen(true)
@@ -501,7 +501,7 @@ local function CreateHolder()
     end)
     holder:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("Opcow's Ability History")
+        GameTooltip:SetText("Opcow's Action Trail")
         GameTooltip:AddLine("Drag to move. The newest ability shows here.", 1, 1, 1)
         GameTooltip:AddLine("Shift-click the minimap button to lock.", 0.6, 0.6, 0.6)
         GameTooltip:Show()
@@ -510,7 +510,7 @@ local function CreateHolder()
     PlaceHolder()
 end
 
-function OAH.ResetPosition()
+function OAT.ResetPosition()
     db.pos = { point = "CENTER", x = 0, y = -150 }
     PlaceHolder()
 end
@@ -518,7 +518,7 @@ end
 -- ignoring ----------------------------------------------------------------------------------------
 
 -- name or id: ignored from now on (by name, so every rank is)
-function OAH.Ignore(what)
+function OAT.Ignore(what)
     if not what then return end
     local key = tostring(what):lower()
     db.ignore[key] = true
@@ -529,23 +529,23 @@ function OAH.Ignore(what)
             Release(table.remove(shown, i))
         end
     end
-    OAH.Layout()
-    OAH.Print(("ignoring %s. /oah unignore %s brings it back."):format(tostring(what), tostring(what)))
+    OAT.Layout()
+    OAT.Print(("ignoring %s. /oat unignore %s brings it back."):format(tostring(what), tostring(what)))
 end
 
-function OAH.Unignore(what)
+function OAT.Unignore(what)
     local key = tostring(what):lower()
     if not db.ignore[key] then
-        OAH.Print(("%s isn't ignored."):format(tostring(what)))
+        OAT.Print(("%s isn't ignored."):format(tostring(what)))
         return
     end
     db.ignore[key] = nil
-    if OAH.RefreshConfig then OAH.RefreshConfig() end
-    OAH.Print(("%s shows again."):format(tostring(what)))
+    if OAT.RefreshConfig then OAT.RefreshConfig() end
+    OAT.Print(("%s shows again."):format(tostring(what)))
 end
 
 -- the ignored spells, sorted, as written in the list
-function OAH.IgnoredList()
+function OAT.IgnoredList()
     local list = {}
     for k in pairs(db.ignore) do table.insert(list, k) end
     table.sort(list)
@@ -553,26 +553,26 @@ function OAH.IgnoredList()
 end
 
 -- name (spell or item) or id: shown even when it isn't in your spellbook
-function OAH.Always(what)
+function OAT.Always(what)
     if not what then return end
     local key = tostring(what):lower()
     db.always[key] = true
-    if OAH.RefreshConfig then OAH.RefreshConfig() end
-    OAH.Print(("always showing %s. /oah unalways %s takes it off."):format(tostring(what), tostring(what)))
+    if OAT.RefreshConfig then OAT.RefreshConfig() end
+    OAT.Print(("always showing %s. /oat unalways %s takes it off."):format(tostring(what), tostring(what)))
 end
 
-function OAH.Unalways(what)
+function OAT.Unalways(what)
     local key = tostring(what):lower()
     if not db.always[key] then
-        OAH.Print(("%s isn't on the Always show list."):format(tostring(what)))
+        OAT.Print(("%s isn't on the Always show list."):format(tostring(what)))
         return
     end
     db.always[key] = nil
-    if OAH.RefreshConfig then OAH.RefreshConfig() end
-    OAH.Print(("%s is off the Always show list."):format(tostring(what)))
+    if OAT.RefreshConfig then OAT.RefreshConfig() end
+    OAT.Print(("%s is off the Always show list."):format(tostring(what)))
 end
 
-function OAH.AlwaysList()
+function OAT.AlwaysList()
     local list = {}
     for k in pairs(db.always) do table.insert(list, k) end
     table.sort(list)
@@ -590,14 +590,14 @@ local TEST_ICONS = {
 local testRun = 0
 
 -- a few made-up casts, so the slide and wrap can be seen
-function OAH.Test(count)
-    count = count or OAH.Max() + 3
+function OAT.Test(count)
+    count = count or OAT.Max() + 3
     testRun = testRun + 1
     local run = testRun
     for i = 1, count do
         C_Timer.After((i - 1) * 0.35, function()
             if run ~= testRun then return end
-            OAH.Push(TEST_ICONS[(i - 1) % #TEST_ICONS + 1], "Test " .. i)
+            OAT.Push(TEST_ICONS[(i - 1) % #TEST_ICONS + 1], "Test " .. i)
         end)
     end
 end
@@ -606,12 +606,12 @@ end
 
 local function OnCast(id)
     local name = not issecret(id) and SpellName(id) or nil
-    if OAH.Skipped(id, name) then return end
+    if OAT.Skipped(id, name) then return end
     -- an item's use shows the item (the potion, the trinket), not its spell
-    local it = OAH.ItemOf(id)
+    local it = OAT.ItemOf(id)
     local tex = it and it.icon or SpellTexture(id)
     if not issecret(tex) and not tex then return end
-    OAH.Push(tex, it and it.display or name, not issecret(id) and id or nil)
+    OAT.Push(tex, it and it.display or name, not issecret(id) and id or nil)
 end
 
 local function CopyDefaults(t, d)
@@ -630,9 +630,9 @@ frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:SetScript("OnEvent", function(self, event, arg, _, spellID)
     if event == "ADDON_LOADED" then
-        if arg ~= "OpcowsAbilityHistory" then return end
-        OpcowsAbilityHistoryDB = OpcowsAbilityHistoryDB or {}
-        db = OpcowsAbilityHistoryDB
+        if arg ~= "OpcowsActionTrail" then return end
+        OpcowsActionTrailDB = OpcowsActionTrailDB or {}
+        db = OpcowsActionTrailDB
         CopyDefaults(db, DEFAULTS)
         if type(db.ignore) ~= "table" then db.ignore = {} end
         if type(db.always) ~= "table" then db.always = {} end
@@ -647,7 +647,7 @@ frame:SetScript("OnEvent", function(self, event, arg, _, spellID)
         db.fadeAfter = math.max(0, tonumber(db.fadeAfter) or DEFAULTS.fadeAfter)
         self:UnregisterEvent("ADDON_LOADED")
         CreateHolder()
-        OAH.Layout()
+        OAT.Layout()
         if self.RegisterUnitEvent then
             self:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
         else
@@ -656,14 +656,14 @@ frame:SetScript("OnEvent", function(self, event, arg, _, spellID)
     elseif not db then
         return
     elseif event == "PLAYER_LOGIN" then
-        if OAH.UpdateMinimap then OAH.UpdateMinimap() end
+        if OAT.UpdateMinimap then OAT.UpdateMinimap() end
     elseif event == "PLAYER_REGEN_DISABLED" then
-        OAH.CombatStarted()
+        OAT.CombatStarted()
     elseif event == "SPELLS_CHANGED" then
-        OAH.ForgetBook()
+        OAT.ForgetBook()
     elseif event == "BAG_UPDATE_DELAYED" or event == "PLAYER_EQUIPMENT_CHANGED"
         or event == "PLAYER_ENTERING_WORLD" then
-        OAH.ScanItems()
+        OAT.ScanItems()
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
         if arg == "player" then OnCast(spellID) end
     end
@@ -671,37 +671,37 @@ end)
 
 -- slash command -------------------------------------------------------------------------------------
 
-local HELP = "/oah opens the options. /oah lock | unlock | test | clear | reset | ignore <spell> | "
+local HELP = "/oat opens the options. /oat lock | unlock | test | clear | reset | ignore <spell> | "
     .. "unignore <spell> | ignored | always <spell or item> | unalways <spell or item>"
 
-SLASH_OPCOWSABILITYHISTORY1 = "/oah"
-SlashCmdList.OPCOWSABILITYHISTORY = function(msg)
+SLASH_OPCOWSACTIONTRAIL1 = "/oat"
+SlashCmdList.OPCOWSACTIONTRAIL = function(msg)
     msg = strtrim(msg or "")
     local cmd, rest = msg:match("^(%S*)%s*(.-)$")
     cmd = (cmd or ""):lower()
     if cmd == "" then
-        OAH.ToggleConfig()
+        OAT.ToggleConfig()
     elseif cmd == "lock" or cmd == "unlock" then
-        OAH.SetLocked(cmd == "lock")
+        OAT.SetLocked(cmd == "lock")
     elseif cmd == "test" then
-        OAH.Test()
+        OAT.Test()
     elseif cmd == "clear" then
-        OAH.Clear()
+        OAT.Clear()
     elseif cmd == "reset" then
-        OAH.ResetPosition()
-        OAH.Print("moved back to the middle of the screen.")
+        OAT.ResetPosition()
+        OAT.Print("moved back to the middle of the screen.")
     elseif cmd == "ignore" and rest ~= "" then
-        OAH.Ignore(rest)
+        OAT.Ignore(rest)
     elseif cmd == "unignore" and rest ~= "" then
-        OAH.Unignore(rest)
+        OAT.Unignore(rest)
     elseif cmd == "always" and rest ~= "" then
-        OAH.Always(rest)
+        OAT.Always(rest)
     elseif cmd == "unalways" and rest ~= "" then
-        OAH.Unalways(rest)
+        OAT.Unalways(rest)
     elseif cmd == "ignored" then
-        local list = OAH.IgnoredList()
-        OAH.Print(#list == 0 and "nothing ignored." or ("ignored: " .. table.concat(list, ", ")))
+        local list = OAT.IgnoredList()
+        OAT.Print(#list == 0 and "nothing ignored." or ("ignored: " .. table.concat(list, ", ")))
     else
-        OAH.Print(HELP)
+        OAT.Print(HELP)
     end
 end

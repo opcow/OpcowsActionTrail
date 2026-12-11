@@ -1,6 +1,6 @@
 -- Options window, minimap button and addon compartment entry. Built on first use.
 
-local OAH = OpcowsAbilityHistory
+local OAT = OpcowsActionTrail
 local ICON = "Interface\\Icons\\INV_Misc_PocketWatch_01"
 local ROW = 22
 local WIDTH = 380
@@ -56,7 +56,7 @@ local function Number(parent, text, lo, hi, set)
         local n = tonumber(self:GetText())
         if n then
             set(math.max(lo, math.min(hi, math.floor(n))))
-            OAH.Layout()
+            OAT.Layout()
         end
         if config then config:Refresh() end
     end
@@ -79,7 +79,7 @@ local function Radios(parent, title, set)
             if not b then
                 b = Check(self, "", function()
                     set(self.buttons[i].value)
-                    OAH.Layout()
+                    OAT.Layout()
                     config:Refresh()
                 end)
                 b:SetPoint("TOPLEFT", (i - 1) * 80, -18)
@@ -99,7 +99,7 @@ end
 local NAMES = { left = "Left", right = "Right", up = "Up", down = "Down" }
 
 local function CreateConfig()
-    local f = CreateFrame("Frame", "OpcowsAbilityHistoryConfig", UIParent, "BasicFrameTemplateWithInset")
+    local f = CreateFrame("Frame", "OpcowsActionTrailConfig", UIParent, "BasicFrameTemplateWithInset")
     f:SetSize(WIDTH, 440)
     f:SetPoint("CENTER")
     f:SetFrameStrata("HIGH")
@@ -111,40 +111,40 @@ local function CreateConfig()
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
     f:Hide()
-    table.insert(UISpecialFrames, "OpcowsAbilityHistoryConfig")
+    table.insert(UISpecialFrames, "OpcowsActionTrailConfig")
 
     local title = f.TitleText
     if not title then
         title = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         title:SetPoint("TOP", 0, -5)
     end
-    title:SetText("Opcow's Ability History")
+    title:SetText("Opcow's Action Trail")
 
-    local lock = Button(f, "Unlock", 100, function() OAH.SetLocked(not OAH.DB().locked) end)
+    local lock = Button(f, "Unlock", 100, function() OAT.SetLocked(not OAT.DB().locked) end)
     lock:SetPoint("TOPLEFT", 16, -32)
     Tip(lock, "Unlock", "Unlocked, the spots are drawn: drag the gold one (where the newest ability "
         .. "shows) to move them all, right-click an icon to ignore its spell. Shift-click the minimap "
         .. "button does the same.")
-    local test = Button(f, "Test", 100, function() OAH.Test() end)
+    local test = Button(f, "Test", 100, function() OAT.Test() end)
     test:SetPoint("LEFT", lock, "RIGHT", 8, 0)
     Tip(test, "Test", "Made-up casts, one every third of a second, enough to fill every spot and push "
         .. "some off the end.")
-    local clear = Button(f, "Clear", 100, function() OAH.Clear() end)
+    local clear = Button(f, "Clear", 100, function() OAT.Clear() end)
     clear:SetPoint("LEFT", test, "RIGHT", 8, 0)
 
-    local size = Number(f, "Icon size", 12, 128, function(n) OAH.DB().size = n end)
+    local size = Number(f, "Icon size", 12, 128, function(n) OAT.DB().size = n end)
     size:SetPoint("TOPLEFT", lock, "BOTTOMLEFT", 70, -14)
-    local spacing = Number(f, "Spacing", 0, 50, function(n) OAH.DB().spacing = n end)
+    local spacing = Number(f, "Spacing", 0, 50, function(n) OAT.DB().spacing = n end)
     spacing:SetPoint("LEFT", size, "RIGHT", 120, 0)
 
-    local grow = Radios(f, "Grow from the anchor", function(v) OAH.DB().grow = v end)
+    local grow = Radios(f, "Grow from the anchor", function(v) OAT.DB().grow = v end)
     grow:SetPoint("TOPLEFT", lock, "BOTTOMLEFT", 0, -46)
-    local wrap = Radios(f, "Next row", function(v) OAH.DB().wrap = v end)
+    local wrap = Radios(f, "Next row", function(v) OAT.DB().wrap = v end)
     wrap:SetPoint("TOPLEFT", grow, "BOTTOMLEFT", 0, -8)
 
-    local perRow = Number(f, "Per row", 1, 40, function(n) OAH.DB().perRow = n end)
+    local perRow = Number(f, "Per row", 1, 40, function(n) OAT.DB().perRow = n end)
     perRow:SetPoint("TOPLEFT", wrap, "BOTTOMLEFT", 70, -12)
-    local rows = Number(f, "Rows", 1, 40, function(n) OAH.DB().rows = n end)
+    local rows = Number(f, "Rows", 1, 40, function(n) OAT.DB().rows = n end)
     rows:SetPoint("LEFT", perRow, "RIGHT", 120, 0)
     local total = Label(f, "", "GameFontDisableSmall")
     total:SetPoint("TOPLEFT", wrap, "BOTTOMLEFT", 0, -38)
@@ -152,11 +152,11 @@ local function CreateConfig()
     total:SetWordWrap(true)
 
     local skipAuto = Check(f, "Leave out Auto Attack, Auto Shot and Shoot", function(v)
-        OAH.DB().skipAuto = v
+        OAT.DB().skipAuto = v
     end)
     skipAuto:SetPoint("TOPLEFT", total, "BOTTOMLEFT", -4, -10)
     local bookOnly = Check(f, "Only abilities from your spellbook", function(v)
-        OAH.DB().bookOnly = v
+        OAT.DB().bookOnly = v
         f:Refresh()
     end)
     bookOnly:SetPoint("TOPLEFT", skipAuto, "BOTTOMLEFT", 0, -2)
@@ -166,23 +166,23 @@ local function CreateConfig()
         .. "Herb Gathering, Smelting ...) still show; ignore them if you don't want them. Potions, "
         .. "trinkets and the Always show list below still show.")
     local showPotions = Check(f, "But show the potions you drink", function(v)
-        OAH.DB().showPotions = v
+        OAT.DB().showPotions = v
     end)
     showPotions:SetPoint("TOPLEFT", bookOnly, "BOTTOMLEFT", 20, -2)
     local showTrinkets = Check(f, "And your trinkets' uses", function(v)
-        OAH.DB().showTrinkets = v
+        OAT.DB().showTrinkets = v
     end)
     showTrinkets:SetPoint("TOPLEFT", showPotions, "BOTTOMLEFT", 0, -2)
     Tip(showTrinkets, "Trinkets", "The trinkets you wear (or have worn this session). Their icon "
         .. "shows, not the spell's.")
     local minimap = Check(f, "Minimap button", function(v)
-        OAH.DB().minimap.hide = not v
-        OAH.UpdateMinimap()
+        OAT.DB().minimap.hide = not v
+        OAT.UpdateMinimap()
     end)
     minimap:SetPoint("TOPLEFT", showTrinkets, "BOTTOMLEFT", -20, -2)
 
     local clearOnCombat = Check(f, "Clear the icons when a fight starts", function(v)
-        OAH.DB().clearOnCombat = v
+        OAT.DB().clearOnCombat = v
     end)
     clearOnCombat:SetPoint("TOPLEFT", minimap, "BOTTOMLEFT", 0, -2)
     Tip(clearOnCombat, "Clear the icons when a fight starts", "The icons from before the fight fade "
@@ -190,7 +190,7 @@ local function CreateConfig()
         .. "still shows.")
 
     local fadeAfter = Number(f, "Fade out after (seconds, 0 = never)", 0, 999, function(n)
-        OAH.DB().fadeAfter = n
+        OAT.DB().fadeAfter = n
     end)
     fadeAfter:SetPoint("TOPLEFT", clearOnCombat, "BOTTOMLEFT", 214, -6)
     Tip(fadeAfter, "Fade out after", "An icon fades out this many seconds after you used the "
@@ -231,15 +231,15 @@ local function CreateConfig()
     end
 
     local ignoreList = List("Ignored spells", "Ignore", "Show", "Stop ignoring the spell typed in the box.",
-        OAH.Ignore, OAH.Unignore)
+        OAT.Ignore, OAT.Unignore)
     ignoreList.title:SetPoint("TOPLEFT", clearOnCombat, "BOTTOMLEFT", 4, -40)
     local alwaysList = List("Always show", "Add", "Remove", "Take the name typed in the box off the "
-        .. "list.", OAH.Always, OAH.Unalways)
+        .. "list.", OAT.Always, OAT.Unalways)
     Tip(alwaysList.box, "Always show", "A spell or item name (as in its tooltip) that shows even "
         .. "though it isn't in your spellbook: Healthstone, Hearthstone, Linen Bandage ...")
 
     function f:Refresh()
-        local db = OAH.DB()
+        local db = OAT.DB()
         lock:SetText(db.locked and "Unlock" or "Lock")
         for _, box in ipairs({ size, spacing, perRow, rows, fadeAfter }) do box:ClearFocus() end
         fadeAfter:SetText(db.fadeAfter)
@@ -253,11 +253,11 @@ local function CreateConfig()
         rows.label:SetText(across and "Rows" or "Columns")
         wrap.title:SetText(across and "Next row" or "Next column")
         grow:Fill({ { "left", "Left" }, { "right", "Right" }, { "up", "Up" }, { "down", "Down" } }, db.grow)
-        local w = OAH.WrapChoices(db.grow)
+        local w = OAT.WrapChoices(db.grow)
         wrap:Fill({ { w[1], NAMES[w[1]] }, { w[2], NAMES[w[2]] } }, db.wrap)
         total:SetText(("Up to %d icons. The newest shows at the anchor, the older ones move %s; a full "
             .. "%s goes on to the next, and past the last the oldest goes away."):format(
-            OAH.Max(), db.grow, across and "row" or "column"))
+            OAT.Max(), db.grow, across and "row" or "column"))
         skipAuto:SetChecked(db.skipAuto)
         bookOnly:SetChecked(db.bookOnly)
         minimap:SetChecked(not db.minimap.hide)
@@ -265,11 +265,11 @@ local function CreateConfig()
         showTrinkets:SetChecked(db.showTrinkets)
         showPotions:SetEnabled(db.bookOnly)
         showTrinkets:SetEnabled(db.bookOnly)
-        local extra = ignoreList:Fill(OAH.IgnoredList(), "None. Right-click an icon while unlocked, "
+        local extra = ignoreList:Fill(OAT.IgnoredList(), "None. Right-click an icon while unlocked, "
             .. "or type a spell name.")
         alwaysList.title:ClearAllPoints()
         alwaysList.title:SetPoint("TOPLEFT", ignoreList.text, "BOTTOMLEFT", 0, -12)
-        extra = extra + alwaysList:Fill(OAH.AlwaysList(), "None. Type a spell or item name.")
+        extra = extra + alwaysList:Fill(OAT.AlwaysList(), "None. Type a spell or item name.")
         self:SetHeight(650 + extra)
     end
 
@@ -277,13 +277,13 @@ local function CreateConfig()
     return f
 end
 
-function OAH.RefreshConfig()
+function OAT.RefreshConfig()
     if config and config:IsShown() then
         config:Refresh()
     end
 end
 
-function OAH.ToggleConfig()
+function OAT.ToggleConfig()
     config = config or CreateConfig()
     config:SetShown(not config:IsShown())
 end
@@ -292,26 +292,26 @@ end
 
 local function Clicked(button)
     if IsShiftKeyDown() then
-        OAH.SetLocked(not OAH.DB().locked)
+        OAT.SetLocked(not OAT.DB().locked)
     else
-        OAH.ToggleConfig()
+        OAT.ToggleConfig()
     end
 end
 
-function OpcowsAbilityHistory_OnAddonCompartmentClick()
+function OpcowsActionTrail_OnAddonCompartmentClick()
     Clicked()
 end
 
-function OpcowsAbilityHistory_OnAddonCompartmentEnter(_, button)
-    local db = OAH.DB()
+function OpcowsActionTrail_OnAddonCompartmentEnter(_, button)
+    local db = OAT.DB()
     GameTooltip:SetOwner(button, "ANCHOR_LEFT")
-    GameTooltip:SetText("Opcow's Ability History")
+    GameTooltip:SetText("Opcow's Action Trail")
     GameTooltip:AddLine("Click: options", 1, 1, 1)
     GameTooltip:AddLine("Shift-click: " .. (db.locked and "unlock" or "lock"), 1, 1, 1)
     GameTooltip:Show()
 end
 
-function OpcowsAbilityHistory_OnAddonCompartmentLeave()
+function OpcowsActionTrail_OnAddonCompartmentLeave()
     GameTooltip:Hide()
 end
 
@@ -320,14 +320,14 @@ end
 local minimapButton
 
 local function PlaceMinimapButton()
-    local angle = math.rad(OAH.DB().minimap.angle or 220)
+    local angle = math.rad(OAT.DB().minimap.angle or 220)
     local w, h = Minimap:GetWidth() / 2 + 5, Minimap:GetHeight() / 2 + 5
     minimapButton:ClearAllPoints()
     minimapButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * w, math.sin(angle) * h)
 end
 
 local function CreateMinimapButton()
-    local b = CreateFrame("Button", "OpcowsAbilityHistoryMinimapButton", Minimap)
+    local b = CreateFrame("Button", "OpcowsActionTrailMinimapButton", Minimap)
     -- same layout as LibDBIcon so it matches other addons' buttons
     b:SetSize(31, 31)
     b:SetFrameStrata("MEDIUM")
@@ -356,15 +356,15 @@ local function CreateMinimapButton()
     border:SetPoint("TOPLEFT")
 
     b:SetScript("OnClick", function() Clicked() end)
-    b:SetScript("OnEnter", function(self) OpcowsAbilityHistory_OnAddonCompartmentEnter(nil, self) end)
-    b:SetScript("OnLeave", OpcowsAbilityHistory_OnAddonCompartmentLeave)
+    b:SetScript("OnEnter", function(self) OpcowsActionTrail_OnAddonCompartmentEnter(nil, self) end)
+    b:SetScript("OnLeave", OpcowsActionTrail_OnAddonCompartmentLeave)
     b:SetScript("OnDragStart", function(self)
         GameTooltip:Hide()
         self:SetScript("OnUpdate", function()
             local mx, my = Minimap:GetCenter()
             local cx, cy = GetCursorPosition()
             local scale = Minimap:GetEffectiveScale()
-            OAH.DB().minimap.angle = math.deg(math.atan2(cy / scale - my, cx / scale - mx))
+            OAT.DB().minimap.angle = math.deg(math.atan2(cy / scale - my, cx / scale - mx))
             PlaceMinimapButton()
         end)
     end)
@@ -372,9 +372,9 @@ local function CreateMinimapButton()
     return b
 end
 
-function OAH.UpdateMinimap()
+function OAT.UpdateMinimap()
     if not Minimap then return end
-    local hide = OAH.DB().minimap.hide
+    local hide = OAT.DB().minimap.hide
     if hide and not minimapButton then return end
     minimapButton = minimapButton or CreateMinimapButton()
     PlaceMinimapButton()

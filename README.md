@@ -1,6 +1,6 @@
-# Opcow's Ability History
+# Opcow's Action Trail
 
-Shows the abilities you use as a row of icons. The newest shows at an anchor you place, and each
+Shows the abilities, potions and trinkets you use as a row of icons. The newest shows at an anchor you place, and each
 new one pushes the older ones along. A full row wraps into the next one, and past the last row the
 oldest goes away.
 
@@ -42,12 +42,12 @@ dimmed. Right-click an icon to ignore its spell. Shift-click again to lock.
 
 ## Commands
 
-- `/oah`: the options window
-- `/oah lock`, `/oah unlock`
-- `/oah test`: made-up casts, to see the slide and the wrap
-- `/oah clear`
-- `/oah reset`: moves the anchor back to the middle of the screen
-- `/oah ignore <spell>`, `/oah unignore <spell>`, `/oah ignored`
-- `/oah always <spell or item>`, `/oah unalways <spell or item>`
+- `/oat`: the options window
+- `/oat lock`, `/oat unlock`
+- `/oat test`: made-up casts, to see the slide and the wrap
+- `/oat clear`
+- `/oat reset`: moves the anchor back to the middle of the screen
+- `/oat ignore <spell>`, `/oat unignore <spell>`, `/oat ignored`
+- `/oat always <spell or item>`, `/oat unalways <spell or item>`
 
 Settings are saved per character.

@@ -1,4 +1,4 @@
-package-as: OpcowsAbilityHistory
+package-as: OpcowsActionTrail
 
 manual-changelog: CHANGELOG.md
 
