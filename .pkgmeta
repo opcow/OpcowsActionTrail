@@ -1,0 +1,6 @@
+package-as: OpcowsAbilityHistory
+
+manual-changelog: CHANGELOG.md
+
+ignore:
+  - .claude
