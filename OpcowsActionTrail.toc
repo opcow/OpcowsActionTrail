@@ -8,5 +8,6 @@
 ## AddonCompartmentFuncOnEnter: OpcowsActionTrail_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: OpcowsActionTrail_OnAddonCompartmentLeave
 ## SavedVariablesPerCharacter: OpcowsActionTrailDB
+## X-Curse-Project-ID: 1867706
 OpcowsActionTrail.lua
 Config.lua
