@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Opcow's Action Trail
 ## Version: 0.1.0
-## Notes: Shows the abilities, potions and trinkets you use as a row of icons: the newest at an anchor you place, the older ones sliding along and wrapping into more rows.
+## Notes: The abilities, potions and trinkets you use as a trail of icons: the newest at an anchor you place, the older ones sliding along and fading after a few seconds.
 ## Author: Opcow
 ## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
 ## AddonCompartmentFunc: OpcowsActionTrail_OnAddonCompartmentClick

@@ -1,8 +1,8 @@
 # Opcow's Action Trail
 
-Shows the abilities, potions and trinkets you use as a row of icons. The newest shows at an anchor you place, and each
-new one pushes the older ones along. A full row wraps into the next one, and past the last row the
-oldest goes away.
+The abilities, potions and trinkets you use as a trail of icons: the newest at an anchor you place,
+the older ones sliding along and fading after a few seconds. Each new one pushes the older ones
+along. A full row wraps into the next one, and past the last row the oldest goes away.
 
 ## Layout
 
