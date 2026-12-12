@@ -10,8 +10,8 @@ along. A full row wraps into the next one, and past the last row the oldest goes
 - **Next row:** where the next row goes, across the grow direction. Growing left with the next row
   down, 8 per row and 2 rows: the 9th ability moves the oldest icon to the start of the second row,
   under the anchor, and after the 17th the oldest goes away.
-- **Per row and rows** (per column and columns when growing up or down), **icon size** and
-  **spacing**.
+- **Per row and rows** (per column and columns when growing up or down; 8 and 1 by default),
+  **icon size** and **spacing**.
 
 Icons slide to their new spot, and the newest fades in.
 

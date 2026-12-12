@@ -20,7 +20,7 @@ OAT.DIRS = DIRS
 -- db.grow: the way a row runs from the anchor. db.wrap: where the next row goes, across it.
 -- db.perRow icons in a row, db.rows rows: past perRow * rows the oldest goes away.
 local DEFAULTS = {
-    size = 36, spacing = 2, grow = "left", wrap = "down", perRow = 8, rows = 2,
+    size = 36, spacing = 2, grow = "left", wrap = "down", perRow = 8, rows = 1,
     locked = true, skipAuto = true,
     -- only spells in your spellbook: no items, crafted recipes or hidden spells the game casts
     bookOnly = true,
@@ -644,6 +644,9 @@ frame:SetScript("OnEvent", function(self, event, arg, _, spellID)
         -- the first builds saved 0 as the default: once, that becomes the new default of 10
         if not db.fadeDefault10 and db.fadeAfter == 0 then db.fadeAfter = DEFAULTS.fadeAfter end
         db.fadeDefault10 = true
+        -- the default was 8 x 2 before 0.2: once, a layout still on it becomes the new 8 x 1
+        if not db.rowsDefault1 and db.perRow == 8 and db.rows == 2 then db.rows = DEFAULTS.rows end
+        db.rowsDefault1 = true
         db.fadeAfter = math.max(0, tonumber(db.fadeAfter) or DEFAULTS.fadeAfter)
         self:UnregisterEvent("ADDON_LOADED")
         CreateHolder()

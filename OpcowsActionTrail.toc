@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Opcow's Action Trail
-## Version: 0.1.0
+## Version: 0.2.0
 ## Notes: The abilities, potions and trinkets you use as a trail of icons: the newest at an anchor you place, the older ones sliding along and fading after a few seconds.
 ## Author: Opcow
 ## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01

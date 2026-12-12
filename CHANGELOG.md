@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-12)
+
+### Changed
+
+- One row of 8 icons by default, not two. A layout still on the old 8 x 2 default moves to 8 x 1
+  once.
+
 ## 0.1.0 (2026-12-11)
 
 ### Added
